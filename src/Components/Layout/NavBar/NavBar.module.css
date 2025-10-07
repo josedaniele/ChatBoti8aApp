@@ -1,0 +1,25 @@
+header {
+    padding: 0 10% 0 5%;
+    height: 20vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #1E2A5E;
+    color: #ffffff;
+}
+nav .linkNav {
+  padding:  0 20px;
+  display: inline-block;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 20px;
+
+}
+header .navbtn {
+  padding: 5px;
+  cursor: pointer;
+  font-size: 1.5rem;
+  font-size: 30px;
+}
+
