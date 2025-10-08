@@ -38,7 +38,6 @@ export default defineConfig([
       "react/prop-types" : "off",
       "react/jsx-no-target-blank": "warn",
 
-      // ✅ Reglas de tipado explícito
       "@typescript-eslint/explicit-function-return-type": [
         "error",
         { allowExpressions: false, allowTypedFunctionExpressions: true },

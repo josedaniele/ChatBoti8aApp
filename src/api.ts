@@ -11,7 +11,6 @@ const api: AxiosInstance = axios.create({
   },
 });
 
-// Interceptor para agregar token automáticamente
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = Cookies.get("token");

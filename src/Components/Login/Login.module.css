@@ -1,0 +1,19 @@
+.loginSectionLight{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+}
+.buttonLogin{
+    background-color: #6DECB9;
+}
+.loginFormGroup{
+    text-align: center;
+}
+.forgetPassword{
+    text-align: center;
+    height: 25px;
+}
+.forgetPassword a{
+    color: #11999E;
+}
