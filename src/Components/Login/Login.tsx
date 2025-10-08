@@ -12,6 +12,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { AxiosError } from "axios";
 import type { UserContextType } from "../../types/user";
 import styles from "./Login.module.css"
+import commonStyles from "../Shared/Common.module.css"
 
 interface LoginFormInputs {
   email: string;
@@ -67,7 +68,7 @@ const Login: React.FC = () => {
             placeholder="Email"
           />
           {errors.email && (
-            <span className="alert" role="alert">
+            <span className={`${commonStyles.alert} alert`} role="alert">
               {errors.email.message}
             </span>
           )}
@@ -81,7 +82,7 @@ const Login: React.FC = () => {
             placeholder="Contraseña"
           />
           {errors.password && (
-            <span className="alert" role="alert">
+            <span className={`${commonStyles.alert} alert`} role="alert">
               {errors.password.message}
             </span>
           )}

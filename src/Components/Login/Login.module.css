@@ -5,7 +5,8 @@
     justify-content: space-evenly;
 }
 .buttonLogin{
-    background-color: #6DECB9;
+    background-color: #1E2A5E;
+    color: #fff;
 }
 .loginFormGroup{
     text-align: center;
@@ -15,5 +16,5 @@
     height: 25px;
 }
 .forgetPassword a{
-    color: #11999E;
+    color: #1E2A5E;
 }
