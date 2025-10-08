@@ -1,3 +1,5 @@
 .bodyLayout{
-    min-height: 60vh;
+    display: flex;
+    justify-content: center;
+    min-height: 70vh;
 }

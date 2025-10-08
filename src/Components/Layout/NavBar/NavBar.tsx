@@ -1,25 +1,43 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "react-bootstrap";
 import styles from "./NavBar.module.css"
+import UserContext from "../../Context/UserContext";
 
-const Header: React.FC = () => {
+const NavBar: React.FC = () => {
+  const { logout } = useContext(UserContext)!; 
+  const storedUser = localStorage.getItem("user");
+  const user = storedUser ? JSON.parse(storedUser) : null;
   return (
-    <header>
+    <header className={user?.role ? styles.headerLoggedIn : styles.headerLoggedOut}>
+      <Link to="/" className={styles.link}>
         <h1 className={styles.navbtn}>i8a Solutions</h1>  
+      </Link>
       <nav>
-          <Link to="/" className={styles.linkNav}>Inicio</Link>
-          <Link to="/admins" className={styles.linkNav}>Admins</Link>
-          <Link to="/superadmins" className={styles.linkNav}>SuperAdmins</Link>
-          <Link to="/enterprises" className={styles.linkNav}>Empresas</Link>
-          <Link to="/users" className={styles.linkNav}>Usuarios</Link>
-          <Link to="/files" className={styles.linkNav}>Archivos</Link>
-          <Button variant="light">
-              LOGOUT
-          </Button>
+          {user?.role &&(
+            <Link to="/" className={styles.linkNav}>Inicio</Link>
+          )}
+           {user?.role === "SuperAdmin" && (
+          <>
+            <Link to="/admins" className={styles.linkNav}>Admins</Link>
+            <Link to="/superadmins" className={styles.linkNav}>SuperAdmins</Link>
+            <Link to="/enterprises" className={styles.linkNav}>Empresas</Link>
+          </>
+          )}
+          {user?.role === "Admin" && (
+            <>
+              <Link to="/users" className={styles.linkNav}>Usuarios</Link>
+              <Link to="/files" className={styles.linkNav}>Archivos</Link>
+            </>
+          )}
+          {user?.role &&(
+            <Button variant="light" onClick={logout}>
+                LOGOUT
+            </Button>
+          )}
       </nav>
     </header>
   );
 };
 
-export default Header;
+export default NavBar;
