@@ -40,9 +40,9 @@ useEffect(() => {
   const filteredAdmins = admins.filter((admin) =>
     admin.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
-const handleDelete = async (id: string): Promise<void> => {
+const handleDelete = async (email: string): Promise<void> => {
   try {
-    await deleteAdmin(id);
+    await deleteAdmin(email);
     setChanges(!changes);
     toast.success("Administrador eliminado correctamente");
   } catch (err: any) {
@@ -86,7 +86,7 @@ const handleDelete = async (id: string): Promise<void> => {
                 <Button
                   variant="danger"
                   size="sm"
-                  onClick={() => handleDelete(admin.id)}
+                  onClick={() => handleDelete(admin.email)}
                 >
                   Eliminar
                 </Button>

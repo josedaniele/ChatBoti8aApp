@@ -7,7 +7,7 @@ interface UseAdminServiceReturn {
   loading: boolean;
   getAllAdmins: () => Promise<AxiosResponse<AdminType[]>>;
   getAdminByEmail: (email: string) => Promise<AxiosResponse<AdminType>>;
-  deleteAdmin: (id: string) => Promise<AxiosResponse<void>>;
+  deleteAdmin: (email: string) => Promise<AxiosResponse<void>>;
   createAdmin: (data: { email: string; name: string; lastName: string; password: string }) => Promise<AxiosResponse<AdminType>>;
   updateAdmin: (email: string, data: { name: string; lastName: string }) => Promise<AxiosResponse<AdminType>>;
 
@@ -38,8 +38,8 @@ export const useAdminService = (): UseAdminServiceReturn => {
   const getAdminByEmail = (email: string): Promise<AxiosResponse<AdminType>> =>
     request<AdminType>({ method: "get", url: `/api/Admin/${email}` });
 
-  const deleteAdmin = (id: string): Promise<AxiosResponse<void>> =>
-    request<void>({ method: "delete", url: `/api/Admin/${id}` });
+  const deleteAdmin = (email: string): Promise<AxiosResponse<void>> =>
+    request<void>({ method: "delete", url: "/api/Admin", data:`${email}`});
 
   const createAdmin = (data: { email: string; name: string; lastName: string; password: string }): Promise<AxiosResponse<AdminType>> =>
     request<AdminType>({ method: "post", url: "/api/Admin", data: { Email: data.email, Name: data.name, Lastname: data.lastName, Password: data.password } });
