@@ -1,12 +1,9 @@
 import { createContext, useState, useEffect} from 'react';
-import type { ReactNode} from 'react';
 import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
-import type { UserType, UserContextType, JwtClaims } from '../../types/user';
+import type { UserType, UserContextType, JwtClaims, UserProviderProps } from '../../types/user';
 
-interface UserProviderProps {
-  children: ReactNode;
-}
+
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 

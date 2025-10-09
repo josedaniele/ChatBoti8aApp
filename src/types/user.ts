@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export interface UserType {
     email: string;
     role: string;
@@ -5,7 +7,6 @@ export interface UserType {
 }
 export interface UserContextType {
     user: UserType | null;
-    // eslint-disable-next-line no-unused-vars
     login: (token: string) => void;
     logout: () => void;
 }
@@ -15,4 +16,7 @@ export interface JwtClaims {
     role: string;
     name: string;
     lastName: string;
+}
+export interface UserProviderProps {
+  children: ReactNode;
 }

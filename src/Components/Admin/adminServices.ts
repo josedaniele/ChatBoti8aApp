@@ -1,0 +1,51 @@
+import { useState, useCallback } from "react";
+import api from "../../api";
+import type { AxiosResponse, AxiosRequestConfig } from "axios";
+import type { AdminType } from "../../types/entities";
+
+interface UseAdminServiceReturn {
+  loading: boolean;
+  getAllAdmins: () => Promise<AxiosResponse<AdminType[]>>;
+  getAdminByEmail: (email: string) => Promise<AxiosResponse<AdminType>>;
+  deleteAdmin: (id: string) => Promise<AxiosResponse<void>>;
+  createAdmin: (data: { email: string; name: string; lastName: string; password: string }) => Promise<AxiosResponse<AdminType>>;
+  updateAdmin: (email: string, data: { name: string; lastName: string }) => Promise<AxiosResponse<AdminType>>;
+
+}
+
+export const useAdminService = (): UseAdminServiceReturn => {
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const request = useCallback(
+    async <T = any>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> => {
+      setLoading(true);
+      try {
+        const response = await api<T>(config);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        setLoading(false);
+        return response;
+      } catch (error) {
+        setLoading(false);
+        throw error;
+      }
+    },
+    []
+  );
+
+  const getAllAdmins = (): Promise<AxiosResponse<AdminType[]>> =>
+    request<AdminType[]>({ method: "get", url: "/api/Admin" });
+
+  const getAdminByEmail = (email: string): Promise<AxiosResponse<AdminType>> =>
+    request<AdminType>({ method: "get", url: `/api/Admin/${email}` });
+
+  const deleteAdmin = (id: string): Promise<AxiosResponse<void>> =>
+    request<void>({ method: "delete", url: `/api/Admin/${id}` });
+
+  const createAdmin = (data: { email: string; name: string; lastName: string; password: string }): Promise<AxiosResponse<AdminType>> =>
+    request<AdminType>({ method: "post", url: "/api/Admin", data: { Email: data.email, Name: data.name, Lastname: data.lastName, Password: data.password } });
+
+  const updateAdmin = (email: string, data: { name: string; lastName: string }): Promise<AxiosResponse<AdminType>> =>
+    request<AdminType>({ method: "put", url: `/api/Admin?emailAdmin=${email}`, data: { Name: data.name, Lastname: data.lastName } });
+
+  return { loading, getAllAdmins, getAdminByEmail, deleteAdmin, createAdmin, updateAdmin };
+};
