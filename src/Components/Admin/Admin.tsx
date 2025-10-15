@@ -2,53 +2,47 @@ import React, { useEffect, useState} from "react";
 import { Button, Spinner } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPenToSquare, faTrashCan } from "@fortawesome/free-regular-svg-icons";
 import UserSearch from "../Shared/UserSearch/UserSearch";
 import ReusableTable from "../Shared/Table/Table";
 import type { AdminType } from "../../types/entities";
-import type { ToastModal } from "../../types/utilities";
 import { useAdminService } from "./adminServices";
 import styles from "./Admin.module.css";
+import commonStyles from "../Shared/Common.module.css";
+import type { AxiosError } from "axios";
 
 const Admin: React.FC = () => {
   const [admins, setAdmins] = useState<AdminType[]>([]);
   const { loading, getAllAdmins, deleteAdmin } = useAdminService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);
-  const [toastModal] = useState<ToastModal>({
-    message: null,
-    display: false,
-    error: false,
-  });
-useEffect(() => {
-  const fetchAdmins = async (): Promise<void> => {
-    try {
-      const response = await getAllAdmins();
-      setAdmins(response.data);
-    } catch (err: any) {
-      toast.error(err.message);
-    }
-  };
-  fetchAdmins();
-}, [changes]);
-
   useEffect(() => {
-    if (toastModal.display) {
-      toast[toastModal.error ? "error" : "success"](toastModal.message || "");
-    }
-  }, [toastModal]);
+    const fetchAdmins = async (): Promise<void> => {
+      try {
+        const response = await getAllAdmins();
+        setAdmins(response.data);
+      } catch (err: any) {
+        const error = err as AxiosError<string>;
+        toast.error(error.response?.data || "Error al traer los admins ");
+      }
+    };
+    fetchAdmins();
+  }, [changes]);
 
   const filteredAdmins = admins.filter((admin) =>
     admin.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
-const handleDelete = async (email: string): Promise<void> => {
-  try {
-    await deleteAdmin(email);
-    setChanges(!changes);
-    toast.success("Administrador eliminado correctamente");
-  } catch (err: any) {
-    toast.error(err.message);
-  }
-};
+  const handleDelete = async (email: string): Promise<void> => {
+    try {
+      await deleteAdmin(email);
+      setChanges(!changes);
+      toast.success("Administrador eliminado correctamente");
+    } catch (err: any) {
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al eliminar al admin ");
+    }
+  };
 
   const columns = ["Email", "Nombre", "Apellido", "Empresa", "Acciones"];
 
@@ -82,13 +76,17 @@ const handleDelete = async (email: string): Promise<void> => {
               <td>{admin.name}</td>
               <td>{admin.lastName}</td>
               <td>{admin.enterpriseName}</td>
-              <td>
+              <td className={commonStyles.buttonGroup}>
+                 <Link to={`/admin/edit-admin/${admin.email}`}>
+                  <Button variant="light" className={commonStyles.buttonUpdate}>
+                    <FontAwesomeIcon icon={faPenToSquare} />
+                  </Button>
+                </Link>
                 <Button
                   variant="danger"
-                  size="sm"
                   onClick={() => handleDelete(admin.email)}
                 >
-                  Eliminar
+                  <FontAwesomeIcon icon={faTrashCan} />
                 </Button>
               </td>
             </tr>

@@ -8,9 +8,8 @@ interface UseAdminServiceReturn {
   getAllAdmins: () => Promise<AxiosResponse<AdminType[]>>;
   getAdminByEmail: (email: string) => Promise<AxiosResponse<AdminType>>;
   deleteAdmin: (email: string) => Promise<AxiosResponse<void>>;
-  createAdmin: (data: { email: string; name: string; lastName: string; password: string }) => Promise<AxiosResponse<AdminType>>;
-  updateAdmin: (email: string, data: { name: string; lastName: string }) => Promise<AxiosResponse<AdminType>>;
-
+  createAdmin: (data: { email: string; name: string; lastName: string; password: string; enterpriseId: string }) => Promise<AxiosResponse<AdminType>>;
+  updateAdmin: (  data: { email: string, name: string; lastName: string }) => Promise<AxiosResponse<AdminType>>;
 }
 
 export const useAdminService = (): UseAdminServiceReturn => {
@@ -36,16 +35,16 @@ export const useAdminService = (): UseAdminServiceReturn => {
     request<AdminType[]>({ method: "get", url: "/api/Admin" });
 
   const getAdminByEmail = (email: string): Promise<AxiosResponse<AdminType>> =>
-    request<AdminType>({ method: "get", url: `/api/Admin/${email}` });
+    request<AdminType>({ method: "get", url: `/api/Admin/${encodeURIComponent(email)}`});
 
   const deleteAdmin = (email: string): Promise<AxiosResponse<void>> =>
     request<void>({ method: "delete", url: "/api/Admin", data:`${email}`});
 
-  const createAdmin = (data: { email: string; name: string; lastName: string; password: string }): Promise<AxiosResponse<AdminType>> =>
-    request<AdminType>({ method: "post", url: "/api/Admin", data: { Email: data.email, Name: data.name, Lastname: data.lastName, Password: data.password } });
+  const createAdmin = (data: { email: string; name: string; lastName: string; password: string; enterpriseId: string }): Promise<AxiosResponse<AdminType>> =>
+    request<AdminType>({ method: "post", url: "/api/Admin", data: { email: data.email, name: data.name, lastname: data.lastName, password: data.password, enterpriseId: data.enterpriseId } });
 
-  const updateAdmin = (email: string, data: { name: string; lastName: string }): Promise<AxiosResponse<AdminType>> =>
-    request<AdminType>({ method: "put", url: `/api/Admin?emailAdmin=${email}`, data: { Name: data.name, Lastname: data.lastName } });
+  const updateAdmin = ( data: {email: string, name: string; lastName: string }): Promise<AxiosResponse<AdminType>> =>
+    request<AdminType>({ method: "put", url: '/api/Admin', data: { email: data.email ,name: data.name, lastname: data.lastName } });
 
   return { loading, getAllAdmins, getAdminByEmail, deleteAdmin, createAdmin, updateAdmin };
 };

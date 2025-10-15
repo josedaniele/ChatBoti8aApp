@@ -4,7 +4,7 @@
     align-items: center;
     min-height: 80vh;
     width: 90%;
-    padding-top: 10vh;
+    padding: 10vh 0 10vh;
 }
 .adminToolbar{
     display:flex;

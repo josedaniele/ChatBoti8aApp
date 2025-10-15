@@ -11,6 +11,7 @@
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #1E2A5E;
+  text-align: center;
 }
 .reusableTable thead {
     background-color: rgba(30, 42, 94, 0.8);

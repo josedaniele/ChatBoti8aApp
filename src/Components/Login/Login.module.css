@@ -4,10 +4,6 @@
     align-items: center;
     justify-content: space-evenly;
 }
-.buttonLogin{
-    background-color: #1E2A5E;
-    color: #fff;
-}
 .loginFormGroup{
     text-align: center;
 }
