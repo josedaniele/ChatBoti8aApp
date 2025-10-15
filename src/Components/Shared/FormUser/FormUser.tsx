@@ -14,7 +14,7 @@ import commonStyles from "../Common.module.css";
 import styles from "./FormUser.module.css";
 import type { AdminType } from "../../../types/entities";
 
-type Entity = "admin";
+type Entity = "admin"|"superAdmin";
 
 interface FormUserProps {
     entity: Entity;
@@ -29,7 +29,8 @@ interface Enterprise {
 type FormDataMap = {
     admin: InferType<typeof schemas.admin>;
     editAdmin: InferType<typeof schemas.editAdmin>
-    superadmin: InferType<typeof schemas.superadmin>;
+    superAdmin: InferType<typeof schemas.superAdmin>;
+    editSuperAdmin: InferType<typeof schemas.editSuperAdmin>;
     wspUser: InferType<typeof schemas.wspUser>;
 };
 
@@ -40,14 +41,13 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
     const { getAllEnterprises } = useEnterpriseService();
     const [preAdmin, setPreAdmin] = useState<AdminType | null>(null);
     const [enterprises, setEnterprises] = useState<Enterprise[]>([]);
-    const schema =
-        editMode && entity === "admin"
-            ? schemas.editAdmin
-            : schemas[entity];
-    const fields =
-        editMode && entity === "admin"
-            ? (formFields.editAdmin as (keyof FormDataMap["editAdmin"])[])
-            : (formFields[entity] as (keyof FormDataMap[Entity])[]);
+
+    const schemaKey = editMode ? (`edit${entity.charAt(0).toUpperCase()}${entity.slice(1)}`) : entity;
+    const fieldsKey = schemaKey; 
+    console.log(schemaKey)
+    const schema = (schemas as any)[schemaKey];
+    const fields = (formFields as any)[fieldsKey] as (keyof FormDataMap[Entity])[];
+
     const {
         register,
         handleSubmit,
@@ -67,7 +67,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                     setPreAdmin(res.data);
                 } catch (err) {
                     const error = err as AxiosError<string>;
-                    toast.error(error.response?.data || "Error al traer los datos del admin");
+                    toast.error(error.response?.data || `Error al traer los datos del ${entity}`);
                 }
             }
             fetchAdmin();
@@ -102,7 +102,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
             if (!handler) throw new Error("Entidad desconocida");
 
             if (editMode) {
-                if (entity === "admin" || entity === "superadmin") {
+                if (entity === "admin" || entity === "superAdmin") {
                     await handler.update({
                         email: userEmail as string,
                         name: (data as any).name,
@@ -113,14 +113,14 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                 }
                 toast.success("Usuario actualizado con éxito");
                 if (entity === "admin") navigate("/admins");
-                else if (entity === "superadmin") navigate("/superadmins");
+                else if (entity === "superAdmin") navigate("/superadmins");
                 else if (entity === "wspUser") navigate("/users");
             } else {
                 await handler.create(data as any);
                 toast.success("Usuario creado con éxito");
 
                 if (entity === "admin") navigate("/admins");
-                else if (entity === "superadmin") navigate("/superadmins");
+                else if (entity === "superAdmin") navigate("/superadmins");
                 else if (entity === "wspUser") navigate("/users");
             }
         } catch (err) {
@@ -132,7 +132,8 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
     return (
         <Form className={styles.formSection} onSubmit={handleSubmit(onSubmit)}>
             {fields.map((field) => {
-                if (field === "enterpriseId" && !editMode) {
+                const fieldName = field as keyof FormDataMap[Entity] | "enterpriseId";
+                if (fieldName === "enterpriseId" && !editMode) {
                     return (
                         <Form.Group key={field} className="mb-3">
                             <Form.Select
