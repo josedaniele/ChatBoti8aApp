@@ -12,7 +12,7 @@ const baseUserSchema = yup.object({
 });
 
 export const schemas = {
-  superadmin: baseUserSchema,
+  superAdmin: baseUserSchema,
   admin: baseUserSchema.shape({
     enterpriseId: yup.string().required("La empresa es requerida").uuid("Formato UUID inválido"),
   }),
@@ -27,5 +27,10 @@ export const schemas = {
   }),
   editAdmin:yup.object({
     name: yup.string().required("El nombre es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),
-    lastName: yup.string().required("El apellido es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),}) 
+    lastName: yup.string().required("El apellido es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),
+  }), 
+  editSuperAdmin:yup.object({
+    name: yup.string().required("El nombre es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),
+    lastName: yup.string().required("El apellido es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),
+  }), 
 };

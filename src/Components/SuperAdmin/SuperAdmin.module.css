@@ -1,0 +1,19 @@
+.superAdminSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 80vh;
+    width: 90%;
+    padding: 10vh 0 10vh;
+}
+.superAdminToolbar{
+    display:flex;
+    justify-content: space-between;
+    align-items: end;
+    min-width: 100%
+}
+.buttonSuperAdminLight {
+  background-color: #1E2A5E;
+  font-size: 16px;
+  color: #fff;
+}

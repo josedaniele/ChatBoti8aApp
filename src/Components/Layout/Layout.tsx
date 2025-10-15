@@ -40,6 +40,8 @@ const Layout: React.FC = () => {
                 <Route path="/admin/create-admin"element={<FormUser entity={"admin"}/>}/>
                 <Route path="/admin/edit-admin/:userEmail" element={<FormUser entity={"admin"} editMode={true}/>}/>
                 <Route path="/superadmins" element={<SuperAdmin/>}/>
+                <Route path="/superadmin/create-superadmin" element={<FormUser entity={"superAdmin"}/>}/>
+                <Route path="/superadmin/edit-superadmin/:userEmail" element={<FormUser entity={"superAdmin"} editMode={true}/>}/>
                 <Route path="/enterprises" element={<Enterprise/>}/>
               </>
             )}
