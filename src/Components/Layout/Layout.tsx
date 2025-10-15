@@ -8,13 +8,26 @@ import Enterprise from "../Enterprise/Enterprise";
 import File from "../File/File";
 import styles from "./Layout.module.css"
 import Login from "../Login/Login";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import UserContext from "../Context/UserContext";
+import FormUser from "../Shared/FormUser/FormUser";
+import { toast, ToastContainer } from "react-toastify";
+import type { ToastModal } from "../../types/utilities";
 
 
 
 const Layout: React.FC = () => {
   const { user } = useContext(UserContext)!;
+  const [toastModal] = useState<ToastModal>({
+      message: null,
+      display: false,
+      error: false,
+    });
+    useEffect(() => {
+      if (toastModal.display) {
+        toast[toastModal.error ? "error" : "success"](toastModal.message || "");
+      }
+    }, [toastModal]);
   return (
     <>
         <NavBar/>
@@ -24,6 +37,8 @@ const Layout: React.FC = () => {
             {user?.role == "SuperAdmin" && (
               <>
                 <Route path="/admins" element={<Admin/>}/>
+                <Route path="/admin/create-admin"element={<FormUser entity={"admin"}/>}/>
+                <Route path="/admin/edit-admin/:userEmail" element={<FormUser entity={"admin"} editMode={true}/>}/>
                 <Route path="/superadmins" element={<SuperAdmin/>}/>
                 <Route path="/enterprises" element={<Enterprise/>}/>
               </>
@@ -35,6 +50,7 @@ const Layout: React.FC = () => {
               </>
             )}
         </Routes>
+        <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
         </div>
         <Footer />
     </>

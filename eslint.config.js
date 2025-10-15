@@ -22,22 +22,21 @@ export default defineConfig([
       },
     },
     plugins: {
+      js,
       react: pluginReact,
       "@typescript-eslint": tseslint.plugin,
     },
     settings: {
       react: { version: "detect" },
     },
+    extends: ["js/recommended"],
     rules: {
-      ...js.configs.recommended.rules,
-      ...tseslint.configs.recommended.rules,
       ...pluginReact.configs.flat.recommended.rules,
-
       "react/react-in-jsx-scope": "off",
       "react/jsx-uses-react": "off",
       "react/prop-types" : "off",
       "react/jsx-no-target-blank": "warn",
-
+      "no-unused-vars": "warn",
       "@typescript-eslint/explicit-function-return-type": [
         "error",
         { allowExpressions: false, allowTypedFunctionExpressions: true },

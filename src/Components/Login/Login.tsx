@@ -50,8 +50,8 @@ const Login: React.FC = () => {
         navigate("/", { replace: true });
       }, 3000);
     } catch (err: unknown) {
-      const error = err as AxiosError<{ message: string }>;
-      toast.error(error.response?.data?.message || "Error al iniciar sesión");
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al iniciar sesión");
     }
   };
 
@@ -87,7 +87,7 @@ const Login: React.FC = () => {
             </span>
           )}
         </Form.Group>
-        <Button variant="light" className={styles.buttonLogin} type="submit">
+        <Button variant="light" className={commonStyles.buttonSubmit} type="submit">
           Iniciar sesión
         </Button>
       </Form>
