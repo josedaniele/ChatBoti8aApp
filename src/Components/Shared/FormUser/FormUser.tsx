@@ -12,9 +12,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button, Form } from "react-bootstrap";
 import commonStyles from "../Common.module.css";
 import styles from "./FormUser.module.css";
-import type { AdminType } from "../../../types/entities";
+import type { AdminType, EnterpriseType, SuperAdminType } from "../../../types/entities";
 
-type Entity = "admin"|"superAdmin";
+type Entity = "admin" | "superAdmin" | "enterprise";
 
 interface FormUserProps {
     entity: Entity;
@@ -32,19 +32,22 @@ type FormDataMap = {
     superAdmin: InferType<typeof schemas.superAdmin>;
     editSuperAdmin: InferType<typeof schemas.editSuperAdmin>;
     wspUser: InferType<typeof schemas.wspUser>;
+    enterprise: InferType<typeof schemas.enterprise>;
+    editEnterprise: InferType<typeof schemas.editEnterprise>;
 };
 
 export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Element => {
     const navigate = useNavigate();
-    const { userEmail } = useParams();
+    const { entityID } = useParams();
     const handlers = useEntityHandlers();
     const { getAllEnterprises } = useEnterpriseService();
     const [preAdmin, setPreAdmin] = useState<AdminType | null>(null);
+    const [preSuperAdmin, setPreSuperAdmin] = useState<SuperAdminType | null>(null);
+    const [preEnterprise, setPreEnterprise] = useState<EnterpriseType | null>(null);
     const [enterprises, setEnterprises] = useState<Enterprise[]>([]);
 
     const schemaKey = editMode ? (`edit${entity.charAt(0).toUpperCase()}${entity.slice(1)}`) : entity;
-    const fieldsKey = schemaKey; 
-    console.log(schemaKey)
+    const fieldsKey = schemaKey;
     const schema = (schemas as any)[schemaKey];
     const fields = (formFields as any)[fieldsKey] as (keyof FormDataMap[Entity])[];
 
@@ -59,28 +62,55 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
         resolver: yupResolver(schema as any),
     });
     useEffect(() => {
-        if (editMode) {
-            const handler = handlers[entity];
-            const fetchAdmin = async (): Promise<void> => {
-                try {
-                    const res = await handler.get(userEmail as string);
-                    setPreAdmin(res.data);
-                } catch (err) {
-                    const error = err as AxiosError<string>;
-                    toast.error(error.response?.data || `Error al traer los datos del ${entity}`);
-                }
+        if (!editMode || !entity) return;
+
+        const handler = handlers[entity];
+        if (!handler) return;
+
+        const fetchEntity = async (): Promise<void> => {
+            try {
+                const res = await handler.get(entityID as string);
+
+                if (entity === "admin") setPreAdmin(res.data as AdminType);
+                else if (entity === "superAdmin") setPreSuperAdmin(res.data as SuperAdminType);
+                else if (entity === "enterprise") setPreEnterprise(res.data as EnterpriseType);
+
+            } catch (err) {
+                const error = err as AxiosError<string>;
+                const defaultMsg =
+                    entity === "enterprise"
+                        ? "Error al traer los datos de la empresa"
+                        : `Error al traer los datos del ${entity}`;
+                toast.error(error.response?.data || defaultMsg);
             }
-            fetchAdmin();
-        }
-    }, [])
+        };
+
+        fetchEntity();
+    }, []);
+
+
     useEffect(() => {
         if (preAdmin && editMode) {
             reset({
                 name: preAdmin.name,
-                lastName: (preAdmin as any).lastName,
+                lastName: preAdmin.lastName,
+            });
+        } else if (preSuperAdmin && editMode) {
+            reset({
+                name: preSuperAdmin.name,
+                lastName: preSuperAdmin.lastName,
+            });
+        } else if (preEnterprise && editMode) {
+            reset({
+                name: preEnterprise.name,
+                taxIdentifier: preEnterprise.taxIdentifier,
+                taxIdentifierType: preEnterprise.taxIdentifierType,
+                countryCode: preEnterprise.countryCode,
+                address: preEnterprise.address,
+                industry: preEnterprise.industry,
             });
         }
-    }, [preAdmin, editMode, reset]);
+    }, [preAdmin, preEnterprise, preSuperAdmin, editMode, reset]);
     useEffect(() => {
         if (!editMode && entity === "admin") {
             const fetchEnterprises = async (): Promise<void> => {
@@ -98,36 +128,70 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
 
     const onSubmit = async (data: unknown): Promise<void> => {
         try {
-            const handler = handlers[entity];
-            if (!handler) throw new Error("Entidad desconocida");
+            if (entity === "admin") {
+                const handler = handlers.admin;
 
-            if (editMode) {
-                if (entity === "admin" || entity === "superAdmin") {
+                if (editMode) {
                     await handler.update({
-                        email: userEmail as string,
+                        email: entityID as string,
                         name: (data as any).name,
                         lastName: (data as any).lastName,
                     });
-                } else if (entity === "wspUser") {
-                    await handler.update((data as any).phoneNumber);
+                    toast.success("Admin actualizado con éxito");
+                } else {
+                    await handler.create(data as any);
+                    toast.success("Admin creado con éxito");
                 }
-                toast.success("Usuario actualizado con éxito");
-                if (entity === "admin") navigate("/admins");
-                else if (entity === "superAdmin") navigate("/superadmins");
-                else if (entity === "wspUser") navigate("/users");
-            } else {
-                await handler.create(data as any);
-                toast.success("Usuario creado con éxito");
 
-                if (entity === "admin") navigate("/admins");
-                else if (entity === "superAdmin") navigate("/superadmins");
-                else if (entity === "wspUser") navigate("/users");
+                navigate("/admins");
             }
+
+            else if (entity === "superAdmin") {
+                const handler = handlers.superAdmin;
+
+                if (editMode) {
+                    await handler.update({
+                        email: entityID as string,
+                        name: (data as any).name,
+                        lastName: (data as any).lastName,
+                    });
+                    toast.success("SuperAdmin actualizado con éxito");
+                } else {
+                    await handler.create(data as any);
+                    toast.success("SuperAdmin creado con éxito");
+                }
+
+                navigate("/superadmins");
+            }
+
+            else if (entity === "enterprise") {
+                const handler = handlers.enterprise;
+
+                if (editMode) {
+                    await handler.update({
+                        name: (data as any).name,
+                        taxIdentifier: (data as any).taxIdentifier,
+                        taxIdentifierType: (data as any).taxIdentifierType,
+                        countryCode: (data as any).countryCode,
+                        address: (data as any).address,
+                        industry: (data as any).industry,
+                    });
+                    toast.success("Empresa actualizada con éxito");
+                } else {
+                    await handler.create(data as any);
+                    toast.success("Empresa creada con éxito");
+                }
+
+                navigate("/enterprises");
+            }
+
         } catch (err) {
             const error = err as AxiosError<string>;
-            toast.error(error.response?.data || "Error al crear la entidad");
+            toast.error(error.response?.data || "Error al crear o actualizar la entidad");
         }
     };
+
+
 
     return (
         <Form className={styles.formSection} onSubmit={handleSubmit(onSubmit)}>
@@ -172,7 +236,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
             })}
 
             <Button className={commonStyles.buttonSubmit} variant="light" type="submit">
-                {editMode ? `Actualizar ${entity}` : `Crear ${entity}`}
+                {editMode ? "Actualizar" : "Crear"}
             </Button>
             <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
         </Form>

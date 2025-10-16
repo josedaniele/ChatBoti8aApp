@@ -1,18 +1,25 @@
 
 
 export interface AdminType {
-  id: string;
   email: string;
   name: string;
-  [key: string]: any;
+  lastName: string;
+  password: string;
+  enterpriseId: string
 }
 export interface SuperAdminType{
-    id: string;
   email: string;
   name: string;
-  [key: string]: any;
+  lastName: string;
+  password: string;
 }
-export interface EnterpriceType{
-  id:string;
+export interface EnterpriseType{
+  id: string;
   name: string;
+  taxIdentifier: string;
+  taxIdentifierType: string;
+  countryCode: string
+  address: string;
+  industry: string;
+
 }
