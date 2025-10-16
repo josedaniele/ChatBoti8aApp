@@ -70,7 +70,7 @@ const [superAdmins, setSuperAdmins] = useState<SuperAdminType[]>([]);
           columns={columns}
           data={filteredSuperAdmins}
           renderRow={(superAdmin) => (
-            <tr key={superAdmin.id}>
+            <tr key={superAdmin.email}>
               <td>{superAdmin.email}</td>
               <td>{superAdmin.name}</td>
               <td>{superAdmin.lastName}</td>
