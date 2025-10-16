@@ -71,7 +71,7 @@ const Admin: React.FC = () => {
           columns={columns}
           data={filteredAdmins}
           renderRow={(admin) => (
-            <tr key={admin.id}>
+            <tr key={admin.email}>
               <td>{admin.email}</td>
               <td>{admin.name}</td>
               <td>{admin.lastName}</td>
