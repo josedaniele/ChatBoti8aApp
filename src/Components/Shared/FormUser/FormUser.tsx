@@ -12,9 +12,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button, Form } from "react-bootstrap";
 import commonStyles from "../Common.module.css";
 import styles from "./FormUser.module.css";
-import type { AdminType, EnterpriseType, SuperAdminType } from "../../../types/entities";
+import type { AdminType, EnterpriseType, SuperAdminType, WspUserType } from "../../../types/entities";
 
-type Entity = "admin" | "superAdmin" | "enterprise";
+type Entity = "admin" | "superAdmin" | "enterprise"|"wspUser";
 
 interface FormUserProps {
     entity: Entity;
@@ -32,6 +32,7 @@ type FormDataMap = {
     superAdmin: InferType<typeof schemas.superAdmin>;
     editSuperAdmin: InferType<typeof schemas.editSuperAdmin>;
     wspUser: InferType<typeof schemas.wspUser>;
+    editWspUser: InferType<typeof schemas.editWspUser>;
     enterprise: InferType<typeof schemas.enterprise>;
     editEnterprise: InferType<typeof schemas.editEnterprise>;
 };
@@ -43,6 +44,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
     const { getAllEnterprises } = useEnterpriseService();
     const [preAdmin, setPreAdmin] = useState<AdminType | null>(null);
     const [preSuperAdmin, setPreSuperAdmin] = useState<SuperAdminType | null>(null);
+    const [preUser, setPreUser] = useState<WspUserType| null>(null);
     const [preEnterprise, setPreEnterprise] = useState<EnterpriseType | null>(null);
     const [enterprises, setEnterprises] = useState<Enterprise[]>([]);
 
@@ -73,6 +75,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
 
                 if (entity === "admin") setPreAdmin(res.data as AdminType);
                 else if (entity === "superAdmin") setPreSuperAdmin(res.data as SuperAdminType);
+                else if (entity === "wspUser") setPreUser(res.data as WspUserType);
                 else if (entity === "enterprise") setPreEnterprise(res.data as EnterpriseType);
 
             } catch (err) {
@@ -100,6 +103,13 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                 name: preSuperAdmin.name,
                 lastName: preSuperAdmin.lastName,
             });
+        }else if (preUser && editMode) {
+            reset({
+                name: preUser.name,
+                lastName: preUser.lastName,
+                phoneNumber: preUser.phoneNumber,
+                hasGlobalAccess: preUser.hasGlobalAccess,
+            });
         } else if (preEnterprise && editMode) {
             reset({
                 name: preEnterprise.name,
@@ -110,7 +120,7 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                 industry: preEnterprise.industry,
             });
         }
-    }, [preAdmin, preEnterprise, preSuperAdmin, editMode, reset]);
+    }, [preAdmin, preEnterprise, preSuperAdmin, preUser, editMode, reset]);
     useEffect(() => {
         if (!editMode && entity === "admin") {
             const fetchEnterprises = async (): Promise<void> => {
@@ -164,6 +174,25 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                 navigate("/superadmins");
             }
 
+            else if (entity === "wspUser") {
+                const handler = handlers.wspUser;
+
+                if (editMode) {
+                    await handler.update({
+                        phoneNumber: entityID as string,
+                        name: (data as any).name,
+                        lastName: (data as any).lastName,
+                        hasGlobalAccess:( data as any).hasGlobalAccess
+                    });
+                    toast.success("Usuario actualizado con éxito");
+                } else {
+                    await handler.create(data as any);
+                    toast.success("Usuario creado con éxito");
+                }
+
+                navigate("/wsp-users");
+            }
+
             else if (entity === "enterprise") {
                 const handler = handlers.enterprise;
 
@@ -196,8 +225,8 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
     return (
         <Form className={styles.formSection} onSubmit={handleSubmit(onSubmit)}>
             {fields.map((field) => {
-                const fieldName = field as keyof FormDataMap[Entity] | "enterpriseId";
-                if (fieldName === "enterpriseId" && !editMode) {
+                const fieldName = field as string;
+                if (entity === "admin" && fieldName === "enterpriseId" && !editMode) {
                     return (
                         <Form.Group key={field} className="mb-3">
                             <Form.Select
@@ -215,6 +244,22 @@ export const FormUser = ({ entity, editMode = false }: FormUserProps): JSX.Eleme
                                 <span className={`${commonStyles.alert} alert`} role="alert">{errors[field]?.message as string}</span>
                             )}
                         </Form.Group>
+                    );
+                }
+                if (entity=== "wspUser" && fieldName ==="hasGlobalAccess") {
+                    return (
+                    <Form.Group key={fieldName} className="mb-3">
+                        <Form.Select {...register("hasGlobalAccess")} onFocus={() => clearErrors(field)}>
+                        <option value="">Acceso global</option>
+                        <option value="true">Sí</option>
+                        <option value="false">No</option>
+                        </Form.Select>
+                        {errors[field] && (
+                        <span className={`${commonStyles.alert} alert`} role="alert">
+                            {errors[field]?.message as string}
+                        </span>
+                        )}
+                    </Form.Group>
                     );
                 }
 

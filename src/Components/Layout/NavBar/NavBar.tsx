@@ -26,7 +26,7 @@ const NavBar: React.FC = () => {
           )}
           {user?.role === "Admin" && (
             <>
-              <Link to="/users" className={styles.linkNav}>Usuarios</Link>
+              <Link to="/wsp-users" className={styles.linkNav}>Usuarios</Link>
               <Link to="/files" className={styles.linkNav}>Archivos</Link>
             </>
           )}

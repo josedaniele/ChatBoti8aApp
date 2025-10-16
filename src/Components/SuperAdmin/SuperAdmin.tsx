@@ -12,7 +12,7 @@ import type { SuperAdminType } from '../../types/entities';
 import { useSuperAdminService } from './SuperAdminService';
 
 const SuperAdmin: React.FC  = () => {
-const [superAdmins, setSuperAdmins] = useState<SuperAdminType[]>([]);
+  const [superAdmins, setSuperAdmins] = useState<SuperAdminType[]>([]);
   const { loading, getAllSuperAdmins, deleteSuperAdmin } = useSuperAdminService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);

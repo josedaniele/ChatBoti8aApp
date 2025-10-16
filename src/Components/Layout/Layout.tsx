@@ -1,9 +1,9 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route} from "react-router-dom";
 import NavBar from "./NavBar/NavBar";
 import Footer from "./Footer/Footer";
 import Admin from "../Admin/Admin";
 import SuperAdmin from "../SuperAdmin/SuperAdmin";
-import User from "../WspUser/User";
+import User from "../WspUser/WspUser";
 import Enterprise from "../Enterprise/Enterprise";
 import File from "../File/File";
 import styles from "./Layout.module.css"
@@ -50,7 +50,9 @@ const Layout: React.FC = () => {
             )}
             {user?.role == "Admin" && (
               <>
-                <Route path="/users" element={<User/>}/>
+                <Route path="/wsp-users" element={<User/>}/>
+                <Route path="/wsp-user/create-wsp-user" element={<FormUser entity={"wspUser"}/>}/>
+                <Route path="/wsp-user/edit-wsp-user/:entityID" element={<FormUser entity={"wspUser"} editMode={true}/>}/>
                 <Route path="/files" element={<File/>}/>
               </>
             )}

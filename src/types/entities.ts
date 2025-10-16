@@ -13,6 +13,14 @@ export interface SuperAdminType{
   lastName: string;
   password: string;
 }
+export interface WspUserType{
+  id: string;
+  phoneNumber: string;
+  name: string;
+  lastName: string;
+  enterpriseId: string;
+  hasGlobalAccess: boolean;
+}
 export interface EnterpriseType{
   id: string;
   name: string;
