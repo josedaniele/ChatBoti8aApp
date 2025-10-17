@@ -10,7 +10,8 @@ import styles from "./Layout.module.css"
 import Login from "../Login/Login";
 import { useContext, useEffect, useState } from "react";
 import UserContext from "../Context/UserContext";
-import FormUser from "../Shared/FormUser/FormUser";
+import FormUser from "../Forms/FormUser/FormUser";
+import FormFile from "../Forms/FormFile/FormFile"
 import { toast, ToastContainer } from "react-toastify";
 import type { ToastModal } from "../../types/utilities";
 
@@ -54,6 +55,7 @@ const Layout: React.FC = () => {
                 <Route path="/wsp-user/create-wsp-user" element={<FormUser entity={"wspUser"}/>}/>
                 <Route path="/wsp-user/edit-wsp-user/:entityID" element={<FormUser entity={"wspUser"} editMode={true}/>}/>
                 <Route path="/files" element={<File/>}/>
+                <Route path="/files/upload-files" element={<FormFile/>}/>
               </>
             )}
         </Routes>

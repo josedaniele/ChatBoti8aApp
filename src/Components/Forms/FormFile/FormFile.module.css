@@ -1,0 +1,14 @@
+.formSection{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+}
+.fileList{
+    width: 100%;
+}
+.fileItem{
+    display: flex;
+    justify-content: space-between;
+    margin: 10px;
+}

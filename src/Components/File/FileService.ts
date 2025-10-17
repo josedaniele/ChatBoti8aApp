@@ -1,0 +1,70 @@
+import { useState, useCallback } from "react";
+import api from "../../api";
+import type { AxiosResponse, AxiosRequestConfig } from "axios";
+import type { FileType } from "../../types/entities";
+
+
+export interface FileUploadResult {
+    fileName: string;
+    success: string;
+    message: string
+}
+
+interface UseFileServiceReturn {
+    loading: boolean;
+    getFiles: () => Promise<AxiosResponse<FileType[]>>;
+    uploadFiles: (files: FileList) => Promise<AxiosResponse<FileUploadResult[]>>;
+    deleteFile: (fileName: string) => Promise<AxiosResponse<void>>;
+}
+
+export const useFileService = (): UseFileServiceReturn => {
+    const [loading, setLoading] = useState<boolean>(false);
+
+    const request = useCallback(
+        async <T = any>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> => {
+            setLoading(true);
+            try {
+                const response = await api<T>(config);
+                await new Promise((resolve) => setTimeout(resolve, 300));
+                setLoading(false);
+                return response;
+            } catch (error) {
+                setLoading(false);
+                throw error;
+            }
+        },
+        []
+    );
+
+    const getFiles = (): Promise<AxiosResponse<FileType[]>> =>
+        request<FileType[]>({
+            method: "get",
+            url: "/api/File",
+        });
+
+    const uploadFiles = (files: FileList): Promise<AxiosResponse<FileUploadResult[]>> => {
+        const formData = new FormData();
+        Array.from(files).forEach((file) => formData.append("Files", file));
+
+        return request<FileUploadResult[]>({
+            method: "post",
+            url: "/api/File",
+            data: formData,
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+    };
+
+    const deleteFile = (fileName: string): Promise<AxiosResponse<void>> => {
+        const formData = new FormData();
+        formData.append("fileName", fileName);
+
+        return request<void>({
+            method: "delete",
+            url: "/api/File",
+            data: formData,
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+    };
+
+    return { loading, getFiles, uploadFiles, deleteFile };
+};

@@ -5,9 +5,7 @@ import styles from "./NavBar.module.css"
 import UserContext from "../../Context/UserContext";
 
 const NavBar: React.FC = () => {
-  const { logout } = useContext(UserContext)!; 
-  const storedUser = localStorage.getItem("user");
-  const user = storedUser ? JSON.parse(storedUser) : null;
+  const { user ,logout } = useContext(UserContext)!; 
   return (
     <header className={user?.role ? styles.headerLoggedIn : styles.headerLoggedOut}>
       <Link to="/" className={styles.link}>
