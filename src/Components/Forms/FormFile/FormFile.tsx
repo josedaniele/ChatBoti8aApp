@@ -1,118 +1,119 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import { useFileService } from "../../File/FileService"
 import type { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
-import { Button, Form, FormControl, FormLabel } from "react-bootstrap";
+import { Button, Form, FormControl } from "react-bootstrap";
+import { schema } from "./schema";
 import commonStyles from "../../Shared/Common.module.css";
+import styles from "./FormFile.module.css";
+import { useEffect, useState } from "react";
 
 type FormData = {
-    files: FileList;
+  files: File[];
 };
 
-const SUPPORTED_FORMATS = [
-    "application/pdf",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "image/png",
-    "image/jpeg",
-    "image/tiff",
-    "image/bmp",
-];
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-
-const schema = yup.object({
-  files: yup
-    .mixed<FileList>()
-    .required("Debe seleccionar al menos un archivo")
-    .test("fileRequired", "Debe seleccionar al menos un archivo", (value) => value && value.length > 0)
-    .test("fileType", function (value) {
-      if (!value) return false;
-      const invalidFiles = Array.from(value).filter(
-        (file) => !SUPPORTED_FORMATS.includes(file.type)
-      );
-      if (invalidFiles.length > 0) {
-        const fileNames = invalidFiles.map((f) => `"${f.name}"`).join(", ");
-        return this.createError({
-          message: `Formato no soportado en los archivos: ${fileNames}`,
-        });
-      }
-      return true;
-    })
-    .test("fileSize", function (value) {
-      if (!value) return false;
-      const tooLargeFiles = Array.from(value).filter(
-        (file) => file.size > MAX_FILE_SIZE
-      );
-      if (tooLargeFiles.length > 0) {
-        const fileNames = tooLargeFiles.map((f) => `"${f.name}"`).join(", ");
-        return this.createError({
-          message: `Los siguientes archivos exceden los 10 MB: ${fileNames}`,
-        });
-      }
-      return true;
-    }),
-});
-
-
 const FormFile: React.FC = () => {
-    const navigate = useNavigate();
-    const { uploadFiles, loading } = useFileService();
-    const { register, handleSubmit, watch,formState: { errors } } = useForm<FormData>({
-        resolver: yupResolver(schema),
-    });
-     const files = watch("files");
+  const navigate = useNavigate();
+  const { uploadFiles, loading } = useFileService();
+  const { handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
+    resolver: yupResolver(schema),
+  });
+  const watchedFiles = watch("files");
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  useEffect(() => {
+    if (watchedFiles && watchedFiles.length > 0) {
+      setSelectedFiles(Array.from(watchedFiles));
+    }
+  }, [watchedFiles]);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    if (!e.target.files) return;
 
-    const onSubmit = async (data: FormData): Promise<void> => {
-        try 
-        {
-            const response = await uploadFiles(data.files); 
+    const newFiles = Array.from(e.target.files);
+    const updatedFiles = [...selectedFiles, ...newFiles];
 
-            let hasError = false;
-            response.data.forEach((fileResult) => {
-            if (fileResult.success) {
-                toast.success(`Archivo "${fileResult.fileName}" procesado correctamente`);
-            } else {
-                toast.error(`Error con "${fileResult.fileName}": ${fileResult.message}`);
-                hasError = true;
-            }
-            });
+    setSelectedFiles(updatedFiles);
+    setValue("files", updatedFiles);
+  };
 
-            if (!hasError) {
-                navigate("/files");
-            }
-        } catch (err) {
-            const error = err as AxiosError<string>;
-            toast.error(error.response?.data || "Error al subir el archivo");
+  const handleRemoveFile = (index: number): void => {
+    const updatedFiles = selectedFiles.filter((_, i) => i !== index);
+    setSelectedFiles(updatedFiles);
+  };
+
+  const onSubmit = async (): Promise<void> => {
+    try {
+      const dataTransfer = new DataTransfer();
+      selectedFiles.forEach((file) => dataTransfer.items.add(file));
+      const fileList = dataTransfer.files;
+
+      const response = await uploadFiles(fileList);
+      let hasError = false;
+
+      response.data.forEach((fileResult) => {
+        if (fileResult.success) {
+          toast.success(`Archivo "${fileResult.fileName}" procesado correctamente`);
+        } else {
+          console.log(fileResult)
+          toast.error(`Error con "${fileResult.fileName}": ${fileResult.message}`);
+          hasError = true;
         }
-    };
-    
-    return (
-     <Form onSubmit={handleSubmit(onSubmit)}>
-        <FormLabel htmlFor="files">Subir archivos para embedding</FormLabel>
-        <FormControl
-            id="files"
-            type="file"
-            accept=".pdf,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.bmp"
-            {...register("files")}
-            multiple
-            disabled={loading}
-        />
-        {errors.files && <p className={`${commonStyles.alert} alert`} role="alert">{errors.files.message}</p>}
-        {files && files.length > 0 && (
-        <ul className="mt-2">
-          {Array.from(files).map((file, index) => (
-            <li key={index}>{file.name}</li>
+      });
+      if (!hasError) navigate("/files");
+    } catch (err) {
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al subir el archivo");
+    }
+  };
+
+  return (
+    <>
+    <Form className={styles.formSection} onSubmit={handleSubmit(onSubmit)}>
+      <FormControl
+        id="files"
+        type="file"
+        accept=".pdf,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.bmp"
+        multiple
+        onChange={handleFileChange}
+        disabled={loading}
+      />
+      {errors.files && (
+        <p className={`${commonStyles.alert} alert`} role="alert">
+          {errors.files.message}
+        </p>
+      )}
+      {selectedFiles.length > 0 && (
+        <ul className={styles.fileList}>
+          {selectedFiles.map((file, index) => (
+            <li key={index} className={styles.fileItem}>
+              {file.name}
+              <Button
+                variant="danger"
+                size="sm"
+                className="rounded-circle  p-0"
+                style={{ width: "24px", height: "24px", fontSize: "14px" }}
+                onClick={() => handleRemoveFile(index)}
+                disabled={loading}
+              >
+              ✕
+              </Button>
+            </li>
           ))}
         </ul>
       )}
-        <Button variant="light" type="submit"className={commonStyles.buttonSubmit} disabled={loading}>
-            {loading ? "Procesando..." : "Enviar"}
-        </Button>
+      <Button
+        variant="light"
+        type="submit"
+        className={commonStyles.buttonSubmit}
+        disabled={loading}
+      >
+        {loading ? "Procesando..." : "Enviar"}
+      </Button>
     </Form>
-    );
+    <ToastContainer position="top-right"  hideProgressBar />
+    </>
+  );
 };
 
 export default FormFile;
