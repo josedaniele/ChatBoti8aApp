@@ -52,7 +52,7 @@ const WspUser: React.FC  = () => {
       <div className={commonStyles.entityToolbar}>
         <div>
         <h2 className={commonStyles.title}>Usuarios</h2>
-        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar por numero de telefono...' />
         </div>
         <Link to="/wsp-user/create-wsp-user">
           <Button

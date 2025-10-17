@@ -46,9 +46,8 @@ const Login: React.FC = () => {
       });
       login(response.data);
       toast.success("Inicio de sesión exitoso");
-      setTimeout(() => {
-        navigate("/", { replace: true });
-      }, 3000);
+      navigate("/", { replace: true });
+      
     } catch (err: unknown) {
       const error = err as AxiosError<string>;
       toast.error(error.response?.data || "Error al iniciar sesión");

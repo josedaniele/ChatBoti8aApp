@@ -51,7 +51,7 @@ const Admin: React.FC = () => {
       <div className={styles.adminToolbar}>
         <div>
         <h2 className={styles.title}>Admins</h2>
-        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar Admins por nombre...' />
         </div>
         <Link to="/admin/create-admin">
           <Button

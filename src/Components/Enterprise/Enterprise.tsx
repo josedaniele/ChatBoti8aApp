@@ -50,7 +50,7 @@ const Enterprise: React.FC  = () => {
       <div className={commonStyles.entityToolbar}>
         <div>
         <h2 className={commonStyles.title}>Empresas</h2>
-        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar empresa por nombre...' />
         </div>
         <Link to="/enterprise/create-enterprise">
           <Button
