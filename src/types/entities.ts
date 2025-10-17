@@ -5,7 +5,8 @@ export interface AdminType {
   name: string;
   lastName: string;
   password: string;
-  enterpriseId: string
+  enterpriseId: string;
+  enterpriseName: string;
 }
 export interface SuperAdminType{
   email: string;
@@ -29,5 +30,9 @@ export interface EnterpriseType{
   countryCode: string
   address: string;
   industry: string;
-
+}
+export interface FileType{
+  id: string;
+  fileName: string;
+  uploadedAt: string
 }

@@ -3,7 +3,7 @@ import type { UserSearchProps } from '../../../types/utilities';
 import styles from "./UserSearch.module.css"; 
 
 
-const UserSearch: React.FC<UserSearchProps> = ({ searchTerm, setSearchTerm }) => {
+const UserSearch: React.FC<UserSearchProps> = ({ searchTerm, setSearchTerm, searchText ="Buscar" }) => {
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>): void => {
     setSearchTerm(event.target.value);
   };
@@ -12,7 +12,7 @@ const UserSearch: React.FC<UserSearchProps> = ({ searchTerm, setSearchTerm }) =>
     <div className={styles.userSearchContainer}>
       <input
         type="text"
-        placeholder="Buscar usuarios por email..."
+        placeholder={searchText}
         value={searchTerm}
         onChange={handleSearchChange}
         className={styles.userSearchInput}

@@ -18,4 +18,5 @@ export interface UseAxiosLoaderReturn {
 export interface UserSearchProps {
   searchTerm: string;
   setSearchTerm: (value: string) => void;
+  searchText: string
 }

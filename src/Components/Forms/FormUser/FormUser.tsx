@@ -10,9 +10,9 @@ import type { InferType } from "yup";
 import type { AxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button, Form } from "react-bootstrap";
-import commonStyles from "../Common.module.css";
-import styles from "./FormUser.module.css";
 import type { AdminType, EnterpriseType, SuperAdminType, WspUserType } from "../../../types/entities";
+import commonStyles from "../../Shared/Common.module.css";
+import styles from "./FormUser.module.css";
 
 type Entity = "admin" | "superAdmin" | "enterprise"|"wspUser";
 
