@@ -50,7 +50,7 @@ const SuperAdmin: React.FC  = () => {
       <div className={commonStyles.entityToolbar}>
         <div>
         <h2 className={commonStyles.title}>SuperAdmins</h2>
-        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar SuperAdmin por nombre...' />
+        <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar SuperAdmin por email...' />
         </div>
         <Link to="/superadmin/create-superadmin">
           <Button
