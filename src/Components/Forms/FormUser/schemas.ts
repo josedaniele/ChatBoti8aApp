@@ -19,12 +19,12 @@ export const schemas = {
     phoneNumber: yup.string().max(15, "Máximo 15 caracteres").required("El teléfono es requerido"),
     name: yup.string().nullable(),
     lastName: yup.string().nullable(),
-    hasGlobalAccess: yup.boolean().transform((value, originalValue) => originalValue === "true").required("El campo es obligatorio"),
+    hasGlobalAccess: yup.boolean().transform((_value, originalValue) => originalValue === "true").required("El campo es obligatorio"),
   }),
   editWspUser: yup.object({
     name: yup.string().nullable(),
     lastName: yup.string().nullable(),
-    hasGlobalAccess: yup.boolean().transform((value, originalValue) => originalValue === "true").required("El campo es obligatorio"),
+    hasGlobalAccess: yup.boolean().transform((_value, originalValue) => originalValue === "true").required("El campo es obligatorio"),
   }),
   editAdmin: yup.object({
     name: yup.string().required("El nombre es requerido").matches(/^[a-zA-Z]+$/, "Solo letras"),

@@ -8,3 +8,17 @@ export const formFields = {
   enterprise:["name", "taxIdentifier", "taxIdentifierType", "countryCode", "address", "industry"],
   editEnterprise:["name", "taxIdentifier", "taxIdentifierType", "countryCode", "address", "industry"]
 };
+export const fieldLabels: Record<string, string> = {
+  name: "Nombre",
+  lastName: "Apellido",
+  email: "Correo electrónico",
+  password: "Contraseña",
+  enterpriseId: "Empresa",
+  phoneNumber: "Teléfono",
+  hasGlobalAccess: "Acceso global",
+  taxIdentifier: "CUIT/CUIL",
+  taxIdentifierType: "Tipo de identificador",
+  countryCode: "Código de país",
+  address: "Dirección",
+  industry: "Industria",
+};
