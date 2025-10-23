@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useFileService } from './FileService';
+import { useGoogleDriveService } from './GoogleDriveService';
 import type { AxiosError } from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,12 +11,16 @@ import UserSearch from '../Shared/UserSearch/UserSearch';
 import ReusableTable from "../Shared/Table/Table";
 import commonStyles from "../Shared/Common.module.css";
 import type { FileType } from '../../types/entities';
+import GoogleDrivePicker from './GoogleDrivePicker/GoogleDrivePicker';
 
 const File: React.FC = () => {
   const [files, setFiles] = useState<FileType[]>([]);
   const { loading, getFiles, deleteFile } = useFileService();
+  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated } = useGoogleDriveService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
   useEffect(() => {
     const fetchFiles = async (): Promise<void> => {
       try {
@@ -28,10 +33,23 @@ const File: React.FC = () => {
     };
     fetchFiles();
   }, [changes]);
-  console.log(files)
+
+  useEffect(() => {
+    const verifyAuth = async (): Promise<void> => {
+      try {
+        const response = await checkIfAuthenticated();
+        setIsAuthenticated(response.data.authenticated);
+      } catch {
+        setIsAuthenticated(false);
+      }
+    };
+    verifyAuth();
+  }, []);
+
   const filteredFiles = files.filter((file) =>
     file.fileName.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
   const handleDelete = async (fileName: string): Promise<void> => {
     try {
       await deleteFile(fileName);
@@ -42,11 +60,22 @@ const File: React.FC = () => {
       toast.error(error.response?.data || "Error al eliminar el archivo ");
     }
   };
+
+  const handleConnectGoogleDrive = async (): Promise<void> => {
+    try {
+      const response = await getAuthorizationUrl();
+      window.location.href = response.data.url;
+    } catch (err: any) {
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al conectar con google");
+    }
+  };
+
   const formatDateTime = (dateString: string | Date): string => {
     const date = new Date(dateString);
 
     const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // meses 0-11
+    const month = String(date.getMonth() + 1).padStart(2, "0");
     const year = date.getFullYear();
 
     const hours = String(date.getHours()).padStart(2, "0");
@@ -64,6 +93,14 @@ const File: React.FC = () => {
           <h2 className={commonStyles.title}>Archivos</h2>
           <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar archivos por nombre...' />
         </div>
+        {isAuthenticated ? (
+          <GoogleDrivePicker
+            />
+        ) : (
+          <Button variant="light" className={commonStyles.buttonEntityLight} onClick={handleConnectGoogleDrive}>
+            Conectar con Google Drive
+          </Button>
+        )}
         <Link to="/files/upload-files">
           <Button
             variant="light"
@@ -73,7 +110,7 @@ const File: React.FC = () => {
           </Button>
         </Link>
       </div>
-      {loading ? (
+      {loading || googleLoading ? (
         <div className="spinner-container">
           <Spinner animation="border" />
         </div>
