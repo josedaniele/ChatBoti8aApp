@@ -34,13 +34,11 @@ const WspUser: React.FC  = () => {
   );
   const handleDelete = async (phoneNumber: string): Promise<void> => {
     try {
-      console.log(phoneNumber)
       await deleteWspUser(phoneNumber);
       setChanges(!changes);
       toast.success("Usuario eliminado correctamente");
     } catch (err: any) {
       const error = err as AxiosError<string>;
-      console.log(error)
       toast.error(error.response?.data || "Error al eliminar al Usuario ");
     }
   };

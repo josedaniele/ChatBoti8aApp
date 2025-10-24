@@ -30,7 +30,7 @@ const NavBar: React.FC = () => {
           )}
           {user?.role &&(
             <Button variant="light" onClick={logout}>
-                LOGOUT
+                Cerrar Sesión
             </Button>
           )}
       </nav>

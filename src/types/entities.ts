@@ -35,4 +35,5 @@ export interface FileType{
   id: string;
   fileName: string;
   uploadedAt: string
+  md5Checksum: string
 }

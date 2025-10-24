@@ -55,7 +55,6 @@ const FormFile: React.FC = () => {
         if (fileResult.success) {
           toast.success(`Archivo "${fileResult.fileName}" procesado correctamente`);
         } else {
-          console.log(fileResult)
           toast.error(`Error con "${fileResult.fileName}": ${fileResult.message}`);
           hasError = true;
         }
