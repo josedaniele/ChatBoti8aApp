@@ -9,17 +9,20 @@ import { Button, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import UserSearch from '../Shared/UserSearch/UserSearch';
 import ReusableTable from "../Shared/Table/Table";
+import styles from "./File.module.css"
 import commonStyles from "../Shared/Common.module.css";
 import type { FileType } from '../../types/entities';
 import GoogleDrivePicker from './GoogleDrivePicker/GoogleDrivePicker';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 
 const File: React.FC = () => {
   const [files, setFiles] = useState<FileType[]>([]);
   const { loading, getFiles, deleteFile } = useFileService();
-  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated } = useGoogleDriveService();
+  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated, getSelectedFolder } = useGoogleDriveService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [selectedFolder, setSelectedFolder] = useState("");
 
   useEffect(() => {
     const fetchFiles = async (): Promise<void> => {
@@ -45,6 +48,20 @@ const File: React.FC = () => {
     };
     verifyAuth();
   }, []);
+  
+  useEffect(() => {
+    const getFolder = async (): Promise<void> => {
+      try {
+        const response = await getSelectedFolder()
+        console.log(response)
+        setSelectedFolder(response.data.folderName)
+      } catch (err) {
+        const error = err as AxiosError<string>;
+        toast.error(error.response?.data || "Error al buscar la carpeta seleccionada");
+      }
+    }
+    getFolder();
+  }, [])
 
   const filteredFiles = files.filter((file) =>
     file.fileName.toLowerCase().includes(searchTerm.toLowerCase())
@@ -84,31 +101,41 @@ const File: React.FC = () => {
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   }
 
-  const columns = ["Nombre del archivo", "Fecha de publicacion", "Opciones"];
+  const columns = ["Nombre del archivo", "Ultima actualizacion","Sincronizado con drive", "Opciones"];
 
   return (
     <section className={commonStyles.entitySection}>
       <div className={commonStyles.entityToolbar}>
-        <div>
+        <div className={styles.toolbarLeft}>
           <h2 className={commonStyles.title}>Archivos</h2>
           <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar archivos por nombre...' />
         </div>
-        {isAuthenticated ? (
-          <GoogleDrivePicker
+        <div className={styles.toolbarCenter}>
+          {selectedFolder && (
+            <span title="Esta carpeta es donde el sistema toma los archivos para procesarlos y sincronizarlos con la aplicación" className={styles.selectedFolder}>
+              Sincronización activa con Drive en: <strong>{selectedFolder}</strong>
+            </span>
+          )}
+        </div>
+        <div className={styles.toolbarRight}>
+          {isAuthenticated ? (
+            <GoogleDrivePicker
+              setSelectedFolder={setSelectedFolder}
             />
-        ) : (
-          <Button variant="light" className={commonStyles.buttonEntityLight} onClick={handleConnectGoogleDrive}>
-            Conectar con Google Drive
-          </Button>
-        )}
-        <Link to="/files/upload-files">
-          <Button
-            variant="light"
-            className={commonStyles.buttonEntityLight}
-          >
-            + Nuevo Archivo
-          </Button>
-        </Link>
+          ) : (
+            <Button variant="light" className={styles.buttonDrive} onClick={handleConnectGoogleDrive}>
+              <FontAwesomeIcon icon={faGoogle} /> Conectar con Google Drive
+            </Button>
+          )}
+          <Link to="/files/upload-files">
+            <Button
+              variant="light"
+              className={commonStyles.buttonEntityLight}
+            >
+              + Nuevo Archivo
+            </Button>
+          </Link>
+        </div>
       </div>
       {loading || googleLoading ? (
         <div className="spinner-container">
@@ -122,6 +149,7 @@ const File: React.FC = () => {
             <tr key={file.id}>
               <td>{file.fileName}</td>
               <td>{formatDateTime(file.uploadedAt)}</td>
+              <td>{file.md5Checksum? "Si":"No"}</td>
               <td className={commonStyles.buttonGroup}>
                 <Button
                   variant="danger"

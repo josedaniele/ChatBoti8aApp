@@ -2,16 +2,17 @@ import React, { useEffect } from "react";
 import { Button } from "react-bootstrap";
 import { toast } from "react-toastify";
 import { useGoogleDriveService } from "../GoogleDriveService";
-import commonStyles from "../../Shared/Common.module.css";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
+import styles from "../File.module.css";
 
-interface Folder {
-  id: string;
-  name: string;
+interface GoogleDrivePickerProps {
+  setSelectedFolder: React.Dispatch<React.SetStateAction<string>>;
 }
 declare const gapi: any;
 declare const google: any;
 
-const GoogleDrivePicker: React.FC = () => {
+const GoogleDrivePicker: React.FC<GoogleDrivePickerProps> = ({ setSelectedFolder }) => {
     const { getToken, selectFolder } = useGoogleDriveService();
 
     useEffect(() => {
@@ -50,6 +51,7 @@ const GoogleDrivePicker: React.FC = () => {
                         const folder = data.docs[0];
                         if (folder.mimeType === "application/vnd.google-apps.folder") {
                             await selectFolder(folder.id, folder.name);
+                            setSelectedFolder(folder.name);
                             toast.success(`Carpeta "${folder.name}" seleccionada correctamente`);
                         }else{
                             toast.warning("Solo se pueden seleccionar carpetas");
@@ -65,8 +67,8 @@ const GoogleDrivePicker: React.FC = () => {
         }
     };
     return (
-        <Button variant="light" onClick={handleOpenPicker} className={commonStyles.buttonEntityLight}>
-            Seleccionar carpeta de Drive
+        <Button variant="light" onClick={handleOpenPicker} className={styles.buttonDrive}>
+             <FontAwesomeIcon icon={faGoogle} /> Seleccionar carpeta de drive
         </Button>
     );
 };

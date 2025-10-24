@@ -3,9 +3,8 @@ import api from "../../api";
 import type { AxiosResponse, AxiosRequestConfig } from "axios";
 
 interface GoogleDriveFolder {
-    id: string;
-    name: string;
-    webViewLink: string;
+    folderId: string;
+    folderName: string;
 }
 
 interface UseGoogleDriveServiceReturn {
