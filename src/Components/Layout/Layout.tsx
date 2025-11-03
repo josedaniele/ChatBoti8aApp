@@ -14,6 +14,7 @@ import FormUser from "../Forms/FormUser/FormUser";
 import FormFile from "../Forms/FormFile/FormFile"
 import { toast, ToastContainer } from "react-toastify";
 import type { ToastModal } from "../../types/utilities";
+import Home from "./Home/Home";
 
 
 
@@ -34,7 +35,7 @@ const Layout: React.FC = () => {
         <NavBar/>
         <div className={styles.bodyLayout}>
         <Routes>
-            <Route path="/" element={user?.role ? <h1>Bienvenido</h1>: <Login/>}/>
+            <Route path="/" element={user?.role ? <Home role={user.role}/>: <Login/>}/>
             {user?.role == "SuperAdmin" && (
               <>
                 <Route path="/admins" element={<Admin/>}/>
