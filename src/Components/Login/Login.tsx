@@ -92,7 +92,7 @@ const Login: React.FC = () => {
       </Form>
       <div>
         <div className={styles.forgetPassword}>
-          Olvidaste tu contraseña? <Link to="/">Recuperar</Link>
+          Olvidaste tu contraseña? <Link to="/forget-password">Recuperar</Link>
         </div>
       </div>
       <ToastContainer position="top-right" autoClose={3000} hideProgressBar />

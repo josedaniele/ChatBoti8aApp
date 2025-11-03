@@ -15,6 +15,8 @@ import FormFile from "../Forms/FormFile/FormFile"
 import { toast, ToastContainer } from "react-toastify";
 import type { ToastModal } from "../../types/utilities";
 import Home from "./Home/Home";
+import RecoverPassword from "../Forms/RecoverPassword/RecoverPassword";
+import ChangePasswordForm from "../Forms/ValidateTokenForm/ChangePasswordForm";
 
 
 
@@ -36,6 +38,8 @@ const Layout: React.FC = () => {
         <div className={styles.bodyLayout}>
         <Routes>
             <Route path="/" element={user?.role ? <Home role={user.role}/>: <Login/>}/>
+            <Route path="/forget-password" element={<RecoverPassword />} />
+            <Route path="/forget-password/validate-token" element={<ChangePasswordForm />}/>
             {user?.role == "SuperAdmin" && (
               <>
                 <Route path="/admins" element={<Admin/>}/>
@@ -47,7 +51,6 @@ const Layout: React.FC = () => {
                 <Route path="/enterprises" element={<Enterprise/>}/>
                 <Route path="/enterprise/create-enterprise" element={<FormUser entity={"enterprise"}/>}/>
                 <Route path="/enterprise/edit-enterprise/:entityID" element={<FormUser entity={"enterprise"} editMode={true}/>}/>
-                
               </>
             )}
             {user?.role == "Admin" && (
