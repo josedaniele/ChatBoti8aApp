@@ -91,11 +91,11 @@ const File: React.FC = () => {
     try {
       await disconnect();
       toast("Cuenta de Google Drive desconectada correctamente");
-      setIsAuthenticated(false); // 👈 actualizás tu estado local para reflejar el cambio
+      setIsAuthenticated(false); 
       setSelectedFolder("");
     } catch (err) {
       const error = err as AxiosError<string>;
-      toast.error(error.response?.data || "Error al conectar con google");
+      toast.error(error.response?.data || "Error al desconectar la cuenta de google");
     }
   };
 
