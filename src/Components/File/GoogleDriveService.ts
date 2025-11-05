@@ -14,6 +14,7 @@ interface UseGoogleDriveServiceReturn {
     getToken: () => Promise<AxiosResponse<{ accessToken: string }>>;
     selectFolder: (folderId: string, folderName:string) => Promise<AxiosResponse<string>>;
     getSelectedFolder: () => Promise<AxiosResponse<GoogleDriveFolder>>;
+    disconnect: () => Promise<AxiosResponse<string>>; 
 }
 
 export const useGoogleDriveService = (): UseGoogleDriveServiceReturn => {
@@ -62,6 +63,12 @@ export const useGoogleDriveService = (): UseGoogleDriveServiceReturn => {
             method: "get",
             url: "/api/GoogleDrive/selected-folder",
         });
+     const disconnect = (): Promise<AxiosResponse<string>> =>
+        request<string>({
+            method: "post",
+            url: "/api/GoogleDrive/disconnect",
+        });    
+    
 
     return {
         loading,
@@ -70,5 +77,6 @@ export const useGoogleDriveService = (): UseGoogleDriveServiceReturn => {
         getToken,
         selectFolder,
         getSelectedFolder,
+        disconnect,
     };
 };

@@ -18,7 +18,7 @@ import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 const File: React.FC = () => {
   const [files, setFiles] = useState<FileType[]>([]);
   const { loading, getFiles, deleteFile } = useFileService();
-  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated, getSelectedFolder } = useGoogleDriveService();
+  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated, getSelectedFolder, disconnect } = useGoogleDriveService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -48,7 +48,7 @@ const File: React.FC = () => {
     };
     verifyAuth();
   }, []);
-  
+
   useEffect(() => {
     const getFolder = async (): Promise<void> => {
       try {
@@ -87,6 +87,17 @@ const File: React.FC = () => {
       toast.error(error.response?.data || "Error al conectar con google");
     }
   };
+  const handleDisconnectGoogleDrive = async (): Promise<void> => {
+    try {
+      await disconnect();
+      toast("Cuenta de Google Drive desconectada correctamente");
+      setIsAuthenticated(false); // 👈 actualizás tu estado local para reflejar el cambio
+      setSelectedFolder("");
+    } catch (err) {
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al conectar con google");
+    }
+  };
 
   const formatDateTime = (dateString: string | Date): string => {
     const date = new Date(dateString);
@@ -101,7 +112,7 @@ const File: React.FC = () => {
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   }
 
-  const columns = ["Nombre del archivo", "Ultima actualizacion","Sincronizado con drive", "Opciones"];
+  const columns = ["Nombre del archivo", "Ultima actualizacion", "Sincronizado con drive", "Opciones"];
 
   return (
     <section className={commonStyles.entitySection}>
@@ -119,11 +130,21 @@ const File: React.FC = () => {
         </div>
         <div className={styles.toolbarRight}>
           {isAuthenticated ? (
-            <GoogleDrivePicker
-              setSelectedFolder={setSelectedFolder}
-            />
+            <>
+              <GoogleDrivePicker
+                setSelectedFolder={setSelectedFolder}
+              />
+              <Button
+                variant="danger"
+
+                onClick={handleDisconnectGoogleDrive}
+                disabled={loading}
+              >
+                Desconectar Google Drive
+              </Button>
+            </>
           ) : (
-            <Button variant="light" className={styles.buttonDrive} onClick={handleConnectGoogleDrive}>
+            <Button variant="ligth" className={styles.buttonDrive} onClick={handleConnectGoogleDrive}>
               <FontAwesomeIcon icon={faGoogle} /> Conectar con Google Drive
             </Button>
           )}
@@ -149,7 +170,7 @@ const File: React.FC = () => {
             <tr key={file.id}>
               <td>{file.fileName}</td>
               <td>{formatDateTime(file.uploadedAt)}</td>
-              <td>{file.md5Checksum? "Si":"No"}</td>
+              <td>{file.md5Checksum ? "Si" : "No"}</td>
               <td className={commonStyles.buttonGroup}>
                 <Button
                   variant="danger"
