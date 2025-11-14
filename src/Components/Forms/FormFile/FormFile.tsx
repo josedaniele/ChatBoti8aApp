@@ -9,10 +9,13 @@ import { schema } from "./schema";
 import commonStyles from "../../Shared/Common.module.css";
 import styles from "./FormFile.module.css";
 import { useEffect, useState } from "react";
+import { useWspUserService } from "../../WspUser/WspUserService";
+import type { WspUserType } from "../../../types/entities";
 
 type FileItem = {
   file: File;
   layoutMode: boolean;
+  phoneNumber: string;
 };
 type FormData = {
   files: File[];
@@ -21,31 +24,52 @@ type FormData = {
 const FormFile: React.FC = () => {
   const navigate = useNavigate();
   const { uploadFiles, loading } = useFileService();
+  const { getAllWspUsers } = useWspUserService();
+
   const { handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: yupResolver(schema),
   });
   const watchedFiles = watch("files");
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([]);
-  useEffect(() => {
-  if (watchedFiles && watchedFiles.length > 0) {
-    const newFiles = Array.from(watchedFiles).filter(
-      (wf) => !selectedFiles.some((sf) => sf.file.name === wf.name)
-    );
+  const [wspUsers, setWspUsers] = useState<WspUserType[]>([]);
 
-    if (newFiles.length > 0) {
-      setSelectedFiles((prev) => [
-        ...prev,
-        ...newFiles.map((file) => ({ file, layoutMode: false })),
-      ]);
+  useEffect(() => {
+    if (watchedFiles && watchedFiles.length > 0) {
+      const newFiles = Array.from(watchedFiles).filter(
+        (wf) => !selectedFiles.some((sf) => sf.file.name === wf.name)
+      );
+
+      if (newFiles.length > 0) {
+        setSelectedFiles((prev) => [
+          ...prev,
+          ...newFiles.map((file) => ({
+            file,
+            layoutMode: false,
+            phoneNumber: "",
+          })),
+        ]);
+      }
     }
-  }
-}, [watchedFiles]);
+  }, [watchedFiles]);
+  useEffect(() => {
+    const fetchUsers = async (): Promise<void> => {
+      try {
+        const response = await getAllWspUsers();
+        setWspUsers(response.data);
+      } catch {
+        toast.error("Error cargando números disponibles");
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (!e.target.files) return;
     const newFiles = Array.from(e.target.files).map((file) => ({
       file,
       layoutMode: false,
+      phoneNumber: "",
     }));
     const updatedFiles = [...selectedFiles, ...newFiles];
     setSelectedFiles(updatedFiles);
@@ -61,6 +85,12 @@ const FormFile: React.FC = () => {
     updatedFiles[index].layoutMode = !updatedFiles[index].layoutMode;
     setSelectedFiles(updatedFiles);
   };
+  const handlePhoneChange = (index: number, phone: string): void => {
+    const updated = [...selectedFiles];
+    updated[index].phoneNumber = phone;
+    setSelectedFiles(updated);
+  };
+
 
   const onSubmit = async (): Promise<void> => {
     try {
@@ -104,6 +134,7 @@ const FormFile: React.FC = () => {
             <div className={styles.fileListHeader}>
               <div className={`${styles.fileCol} ${styles.fileName}`}>Archivo</div>
               <div className={`${styles.fileCol} ${styles.fileLayout}`}>Modo lectura</div>
+              <div className={`${styles.fileCol} ${styles.fileLayout}`}>Número</div>
               <div className={`${styles.fileCol} ${styles.fileActions}`}></div>
             </div>
 
@@ -121,6 +152,24 @@ const FormFile: React.FC = () => {
                     onChange={() => toggleLayoutMode(index)}
                     disabled={loading}
                   />
+                </div>
+                <div className={`${styles.fileCol} ${styles.filePhone}`}>
+                  {!item.file.name.toLowerCase().endsWith(".xlsx") ? (
+                    <Form.Select
+                      value={item.phoneNumber}
+                      onChange={(e) => handlePhoneChange(index, e.target.value)}
+                      disabled={loading}
+                    >
+                      <option value="">Seleccionar número...</option>
+                      {wspUsers.map((u) => (
+                        <option key={u.id} value={u.phoneNumber}>
+                          {u.phoneNumber} — {u.name} {u.lastName}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  ) : (
+                    <span style={{ opacity: 0.6 }}>N/A para Excel</span>
+                  )}
                 </div>
                 <div className={`${styles.fileCol} ${styles.fileActions}`}>
                   <Button
@@ -140,11 +189,7 @@ const FormFile: React.FC = () => {
         <div className={`${commonStyles.warning} alert`} role="alert">
           <ul>
             Importante:
-            <li>
-              Para archivos de lectura privada destinados a un usuario específico, incluí en el nombre del archivo su número de teléfono.
-              Ejemplo: 5493413754111_archivo.pdf
-            </li>
-            <li>En archivos Excel, agregá en la primera columna de cada fila el número de teléfono correspondiente a la persona dueña de los datos.</li>
+            <li>Para archivos Excel: si querés que los datos sean visibles solo para un usuario, agregá una columna llamada <b>WaId</b> y en cada fila completá el número de teléfono del usuario dueño de esos datos. Esto garantiza una correcta protección de la información.</li>
             <li>Todos los números deben comenzar con el código de país.</li>
             <li>Ejemplo para Argentina: 549</li>
           </ul>

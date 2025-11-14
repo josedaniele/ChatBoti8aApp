@@ -12,7 +12,7 @@ export interface FileUploadResult {
 interface UseFileServiceReturn {
     loading: boolean;
     getFiles: () => Promise<AxiosResponse<FileType[]>>;
-    uploadFiles: (files: { file: File; layoutMode: boolean }[]) => Promise<AxiosResponse<FileUploadResult[]>>;
+    uploadFiles: (files: { file: File; layoutMode: boolean; phoneNumber: string }[]) => Promise<AxiosResponse<FileUploadResult[]>>;
     deleteFile: (fileName: string) => Promise<AxiosResponse<void>>;
 }
 
@@ -41,12 +41,13 @@ export const useFileService = (): UseFileServiceReturn => {
             url: "/api/File",
         });
 
-    const uploadFiles = (files: { file: File; layoutMode: boolean }[]): Promise<AxiosResponse<FileUploadResult[]>> => {
+    const uploadFiles = (files: { file: File; layoutMode: boolean; phoneNumber: string }[]): Promise<AxiosResponse<FileUploadResult[]>> => {
         const formData = new FormData();
 
         files.forEach((item) => {
             formData.append("Files", item.file);
             formData.append("UseLayoutModes", String(item.layoutMode));
+            formData.append("PhoneNumbers", String(item.phoneNumber));
         });
 
         return request<FileUploadResult[]>({
