@@ -3,17 +3,16 @@ import api from "../../api";
 import type { AxiosResponse, AxiosRequestConfig } from "axios";
 import type { FileType } from "../../types/entities";
 
-
 export interface FileUploadResult {
     fileName: string;
     success: string;
-    message: string
+    message: string;
 }
 
 interface UseFileServiceReturn {
     loading: boolean;
     getFiles: () => Promise<AxiosResponse<FileType[]>>;
-    uploadFiles: (files: FileList) => Promise<AxiosResponse<FileUploadResult[]>>;
+    uploadFiles: (files: { file: File; layoutMode: boolean; phoneNumber: string }[]) => Promise<AxiosResponse<FileUploadResult[]>>;
     deleteFile: (fileName: string) => Promise<AxiosResponse<void>>;
 }
 
@@ -42,9 +41,14 @@ export const useFileService = (): UseFileServiceReturn => {
             url: "/api/File",
         });
 
-    const uploadFiles = (files: FileList): Promise<AxiosResponse<FileUploadResult[]>> => {
+    const uploadFiles = (files: { file: File; layoutMode: boolean; phoneNumber: string }[]): Promise<AxiosResponse<FileUploadResult[]>> => {
         const formData = new FormData();
-        Array.from(files).forEach((file) => formData.append("Files", file));
+
+        files.forEach((item) => {
+            formData.append("Files", item.file);
+            formData.append("UseLayoutModes", String(item.layoutMode));
+            formData.append("PhoneNumbers", String(item.phoneNumber));
+        });
 
         return request<FileUploadResult[]>({
             method: "post",

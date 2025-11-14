@@ -3,12 +3,48 @@
     flex-direction: column;
     justify-content: space-evenly;
     align-items: center;
+    width: 70%;
+    margin: 8vh 0 ;
 }
-.fileList{
-    width: 100%;
+.fileList {
+  margin-top: 1rem;
+  border-top: 1px solid #ddd;
+  width: 100%;
 }
-.fileItem{
-    display: flex;
-    justify-content: space-between;
-    margin: 10px;
+
+.fileListHeader {
+  display: flex;
+  font-weight: 600;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+  background-color: #f8f9fa;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.fileCol {
+  flex: 1;
+  padding: 0 0.5rem;
+}
+
+.fileName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fileActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.removeBtn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1;
 }

@@ -34,4 +34,15 @@
     font-size: x-small;
     font-weight: 600;
 }
+.warning {
+  text-align: left;
+  color: #7a5b00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(255, 213, 79, 0.2);
+  border-left: 3px solid #ffd54f;
+  padding: 6px 10px;
+  border-radius: 4px;
+  padding: 10px;
+}
 
