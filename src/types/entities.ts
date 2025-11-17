@@ -8,13 +8,13 @@ export interface AdminType {
   enterpriseId: string;
   enterpriseName: string;
 }
-export interface SuperAdminType{
+export interface SuperAdminType {
   email: string;
   name: string;
   lastName: string;
   password: string;
 }
-export interface WspUserType{
+export interface WspUserType {
   id: string;
   phoneNumber: string;
   name: string;
@@ -22,7 +22,7 @@ export interface WspUserType{
   enterpriseId: string;
   hasGlobalAccess: boolean;
 }
-export interface EnterpriseType{
+export interface EnterpriseType {
   id: string;
   name: string;
   taxIdentifier: string;
@@ -31,9 +31,11 @@ export interface EnterpriseType{
   address: string;
   industry: string;
 }
-export interface FileType{
+export interface FileType {
   id: string;
   fileName: string;
-  uploadedAt: string
-  md5Checksum: string
+  uploadedAt: string;
+  md5Checksum: string;
+  phoneNumber: string;
+  userName: string;
 }
