@@ -91,7 +91,7 @@ const File: React.FC = () => {
     try {
       await disconnect();
       toast("Cuenta de Google Drive desconectada correctamente");
-      setIsAuthenticated(false); 
+      setIsAuthenticated(false);
       setSelectedFolder("");
     } catch (err) {
       const error = err as AxiosError<string>;
@@ -112,7 +112,7 @@ const File: React.FC = () => {
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   }
 
-  const columns = ["Nombre del archivo", "Ultima actualizacion", "Sincronizado con drive", "Opciones"];
+  const columns = ["Nombre del archivo", "Ultima actualizacion", "Sincronizado con drive", "Usuario asignado", "Opciones"];
 
   return (
     <section className={commonStyles.entitySection}>
@@ -167,10 +167,22 @@ const File: React.FC = () => {
           columns={columns}
           data={filteredFiles}
           renderRow={(file) => (
-            <tr key={file.id}>
+            <tr key={file.fileName}>
               <td>{file.fileName}</td>
               <td>{formatDateTime(file.uploadedAt)}</td>
               <td>{file.md5Checksum ? "Si" : "No"}</td>
+              <td>
+                {file.phoneNumber
+                  ? (
+                    <>
+                      {file.userName}
+                      <br />
+                      {file.phoneNumber}
+                    </>
+                  )
+                  : "Acceso público"
+                }
+              </td>
               <td className={commonStyles.buttonGroup}>
                 <Button
                   variant="danger"

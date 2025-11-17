@@ -134,7 +134,7 @@ const FormFile: React.FC = () => {
             <div className={styles.fileListHeader}>
               <div className={`${styles.fileCol} ${styles.fileName}`}>Archivo</div>
               <div className={`${styles.fileCol} ${styles.fileLayout}`}>Modo lectura</div>
-              <div className={`${styles.fileCol} ${styles.fileLayout}`}>Número</div>
+              <div className={`${styles.fileCol} ${styles.fileLayout}`}>Asignar usuario</div>
               <div className={`${styles.fileCol} ${styles.fileActions}`}></div>
             </div>
 
@@ -143,34 +143,44 @@ const FormFile: React.FC = () => {
                 <div className={`${styles.fileCol} ${styles.fileName}`}>
                   {item.file.name}
                 </div>
-                <div className={`${styles.fileCol} ${styles.fileLayout}`}>
-                  <FormCheck
-                    type="switch"
-                    id={`layoutSwitch-${index}`}
-                    label="Lectura precisa"
-                    checked={item.layoutMode}
-                    onChange={() => toggleLayoutMode(index)}
-                    disabled={loading}
-                  />
-                </div>
-                <div className={`${styles.fileCol} ${styles.filePhone}`}>
-                  {!item.file.name.toLowerCase().endsWith(".xlsx") ? (
-                    <Form.Select
-                      value={item.phoneNumber}
-                      onChange={(e) => handlePhoneChange(index, e.target.value)}
-                      disabled={loading}
-                    >
-                      <option value="">Seleccionar número...</option>
-                      {wspUsers.map((u) => (
-                        <option key={u.id} value={u.phoneNumber}>
-                          {u.phoneNumber} — {u.name} {u.lastName}
-                        </option>
-                      ))}
-                    </Form.Select>
-                  ) : (
-                    <span style={{ opacity: 0.6 }}>N/A para Excel</span>
-                  )}
-                </div>
+                {!item.file.name.toLowerCase().endsWith(".xlsx") ? (
+                  <>
+                    <div className={`${styles.fileCol} ${styles.fileLayout}`}>
+                      <FormCheck
+                        type="switch"
+                        id={`layoutSwitch-${index}`}
+                        label="Lectura de facturas"
+                        checked={item.layoutMode}
+                        onChange={() => toggleLayoutMode(index)}
+                        disabled={loading}
+                      />
+                    </div>
+                    <div className={`${styles.fileCol} ${styles.filePhone}`}>
+                      <Form.Select
+                        value={item.phoneNumber}
+                        onChange={(e) => handlePhoneChange(index, e.target.value)}
+                        disabled={loading}
+                      >
+                        <option value="">Seleccionar número...</option>
+                        {wspUsers.map((u) => (
+                          <option key={u.id} value={u.phoneNumber}>
+                            {u.phoneNumber} — {u.name} {u.lastName}
+                          </option>
+                        ))}
+                      </Form.Select>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className={`${styles.fileCol} ${styles.filePhone}`}>
+                      <span style={{ opacity: 0.6 }}>N/A para Excel</span>
+                    </div>
+                    <div className={`${styles.fileCol} ${styles.filePhone}`}>
+                      <span style={{ opacity: 0.6 }}>N/A para Excel</span>
+                    </div>
+                  </>
+                )}
+
                 <div className={`${styles.fileCol} ${styles.fileActions}`}>
                   <Button
                     variant="danger"
