@@ -2,6 +2,11 @@
     display: flex;
     align-items: center;
 }
+.toolbarCenter{
+    flex-direction: column;
+    justify-content: space-between;
+    height: 10vh;
+}
 .toolbarRight {
     flex-direction: column-reverse;
     align-items: end;

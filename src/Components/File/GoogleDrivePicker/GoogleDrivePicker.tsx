@@ -8,11 +8,13 @@ import styles from "../File.module.css";
 
 interface GoogleDrivePickerProps {
   setSelectedFolder: React.Dispatch<React.SetStateAction<string>>;
+  setChanges: React.Dispatch<React.SetStateAction<boolean>>;
+  changes: boolean;
 }
 declare const gapi: any;
 declare const google: any;
 
-const GoogleDrivePicker: React.FC<GoogleDrivePickerProps> = ({ setSelectedFolder }) => {
+const GoogleDrivePicker: React.FC<GoogleDrivePickerProps> = ({ setSelectedFolder, setChanges, changes }) => {
     const { getToken, selectFolder } = useGoogleDriveService();
 
     useEffect(() => {
@@ -53,6 +55,7 @@ const GoogleDrivePicker: React.FC<GoogleDrivePickerProps> = ({ setSelectedFolder
                             await selectFolder(folder.id, folder.name);
                             setSelectedFolder(folder.name);
                             toast.success(`Carpeta "${folder.name}" seleccionada correctamente`);
+                            setChanges(!changes);
                         }else{
                             toast.warning("Solo se pueden seleccionar carpetas");
                         }
