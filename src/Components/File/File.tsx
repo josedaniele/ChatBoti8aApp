@@ -5,6 +5,7 @@ import type { AxiosError } from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
+import { faRotate } from "@fortawesome/free-solid-svg-icons";
 import { Button, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import UserSearch from '../Shared/UserSearch/UserSearch';
@@ -18,7 +19,7 @@ import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 const File: React.FC = () => {
   const [files, setFiles] = useState<FileType[]>([]);
   const { loading, getFiles, deleteFile } = useFileService();
-  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated, getSelectedFolder, disconnect } = useGoogleDriveService();
+  const { loading: googleLoading, getAuthorizationUrl, checkIfAuthenticated, getSelectedFolder, syncDriveFiles, disconnect } = useGoogleDriveService();
   const [searchTerm, setSearchTerm] = useState("");
   const [changes, setChanges] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -53,7 +54,6 @@ const File: React.FC = () => {
     const getFolder = async (): Promise<void> => {
       try {
         const response = await getSelectedFolder()
-        console.log(response)
         setSelectedFolder(response.data.folderName)
       } catch (err) {
         const error = err as AxiosError<string>;
@@ -87,6 +87,16 @@ const File: React.FC = () => {
       toast.error(error.response?.data || "Error al conectar con google");
     }
   };
+  const handleSyncGoogleDrive = async (): Promise<void> => {
+    try {
+      const response = await syncDriveFiles();
+      toast.success(response.data);
+      setChanges(!changes);
+    } catch (err: any) {
+      const error = err as AxiosError<string>;
+      toast.error(error.response?.data || "Error al sincronizar con google drive");
+    }
+  };
   const handleDisconnectGoogleDrive = async (): Promise<void> => {
     try {
       await disconnect();
@@ -112,7 +122,7 @@ const File: React.FC = () => {
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   }
 
-  const columns = ["Nombre del archivo", "Ultima actualizacion", "Sincronizado con drive", "Usuario asignado", "Opciones"];
+  const columns = ["Nombre del archivo", "Ultima actualizacion", "Usuario asignado", "Opciones"];
 
   return (
     <section className={commonStyles.entitySection}>
@@ -121,18 +131,23 @@ const File: React.FC = () => {
           <h2 className={commonStyles.title}>Archivos</h2>
           <UserSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchText='Buscar archivos por nombre...' />
         </div>
-        <div className={styles.toolbarCenter}>
           {selectedFolder && (
-            <span title="Esta carpeta es donde el sistema toma los archivos para procesarlos y sincronizarlos con la aplicación" className={styles.selectedFolder}>
-              Sincronización activa con Drive en: <strong>{selectedFolder}</strong>
-            </span>
+            <div className={styles.toolbarCenter}>
+              <Button variant="ligth" className={styles.buttonDrive} onClick={handleSyncGoogleDrive}>
+                <FontAwesomeIcon icon={faRotate} /> Sincronizar ahora
+              </Button>
+              <span title="Esta carpeta es donde el sistema toma los archivos para procesarlos y sincronizarlos con la aplicación" className={styles.selectedFolder}>
+                Sincronización activa con Drive en: <strong>{selectedFolder}</strong>
+              </span>
+            </div>
           )}
-        </div>
         <div className={styles.toolbarRight}>
           {isAuthenticated ? (
             <>
               <GoogleDrivePicker
                 setSelectedFolder={setSelectedFolder}
+                changes={changes}
+                setChanges={setChanges}
               />
               <Button
                 variant="danger"
@@ -170,7 +185,6 @@ const File: React.FC = () => {
             <tr key={file.fileName}>
               <td>{file.fileName}</td>
               <td>{formatDateTime(file.uploadedAt)}</td>
-              <td>{file.md5Checksum ? "Si" : "No"}</td>
               <td>
                 {file.phoneNumber
                   ? (
